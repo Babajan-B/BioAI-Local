@@ -1,0 +1,10 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "profile": "pro",
+  "live": false,
+  "retrieval": {
+    "pass": true,
+    "seconds": 0.0003408980000472184
+  },
+  "fasta_gc_correct": true
+}

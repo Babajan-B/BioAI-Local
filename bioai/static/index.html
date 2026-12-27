@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BioAI-Local | Research workstation</title><link rel="stylesheet" href="/static/style.css?v=9"></head>
+<body>
+<aside>
+  <div class="brand"><span class="logo">B</span><div>BioAI<span class="accent">Local</span><small>RESEARCH WORKSTATION</small></div></div>
+  <nav aria-label="Research modules">
+    <button data-tab="home" class="active"><span class="nav-icon">⌂</span> Home</button>
+    <button data-tab="assistant"><span class="nav-icon">✦</span> Research assistant</button>
+    <button data-tab="literature"><span class="nav-icon">▤</span> Literature search</button>
+    <button data-tab="library"><span class="nav-icon">▣</span> Document library</button>
+    <button data-tab="coding"><span class="nav-icon">⌘</span> Code studio</button>
+    <button data-tab="analysis"><span class="nav-icon">≋</span> Sequence analysis</button>
+    <button data-tab="models"><span class="nav-icon">◫</span> Model manager</button>
+    <button data-tab="visual"><span class="nav-icon">▥</span> Scientific charts</button>
+  </nav>
+  <div class="privacy"><span class="dot"></span> Local-first <small>Only explicit PubMed queries leave this application.</small></div>
+</aside>
+<main>
+  <header><div><h1 id="heading">Home</h1><p>Bioinformatics & biomedical research</p></div><label class="profile">Active AI model<select id="profile" disabled><option value="">Checking local models…</option></select></label></header>
+  <div id="status" role="status">Checking local model…</div>
+  <section id="home" class="panel home-panel">
+    <div class="home-hero">
+      <div class="home-hero-copy">
+        <h2>BioAI-Local</h2>
+        <p class="home-subtitle">Your local AI bioinformatics research workstation</p>
+        <p class="developer-credit">Developed by <strong>Dr Babajan Banaganapalli</strong></p>
+        <p>Explore biological questions, review scientific literature, draft analysis scripts and process research data with local AI and deterministic bioinformatics tools.</p>
+        <div class="toolbar"><button class="primary" data-open="assistant">Start research</button><button class="quiet" data-open="models">Manage models</button></div>
+      </div>
+      <div class="home-orbit" aria-hidden="true">
+        <div class="orbit-center">AI<span>LOCAL</span></div>
+        <div class="orbit-chip orbit-top">DNA</div><div class="orbit-chip orbit-right">CODE</div><div class="orbit-chip orbit-bottom">DATA</div><div class="orbit-chip orbit-left">PAPERS</div>
+      </div>
+    </div>
+    <div class="home-live" aria-live="polite">
+      <div class="home-stat"><span>Local inference</span><strong id="homeRuntime">Checking…</strong></div>
+      <div class="home-stat"><span>Installed models</span><strong id="homeInstalled">—</strong></div>
+      <div class="home-stat"><span>Model weights</span><strong id="homeWeights">—</strong></div>
+      <div class="home-stat"><span>Active model</span><strong id="homeActive">—</strong></div>
+    </div>
+    <div class="home-section">
+      <div class="section-head workflow-head"><div><h2>How BioAI-Local works</h2><p>Choose an input, use the appropriate workflow, and independently verify the result.</p></div><button id="workflowMotion" class="quiet motion-toggle" type="button" aria-pressed="false" aria-controls="workflowFigure" hidden>Play animation</button></div>
+      <figure id="workflowFigure" class="workflow-image">
+        <picture id="workflowAnimated" hidden>
+          <source media="(max-width: 1050px)" srcset="/static/workflow-compact.webp">
+          <img src="/static/workflow-wide.webp" alt="Four research workflows: research questions flow through local AI to answers and scripts; public search terms through online PubMed to references; local documents through BM25 and local AI to grounded answers; FASTA, VCF and CSV through deterministic tools to summaries and figures. All results require researcher review." decoding="async">
+        </picture>
+        <picture id="workflowStill">
+          <source media="(max-width: 1050px)" srcset="/static/workflow-compact.png">
+          <img src="/static/workflow-wide.png" alt="Four research workflows: research questions flow through local AI to answers and scripts; public search terms through online PubMed to references; local documents through BM25 and local AI to grounded answers; FASTA, VCF and CSV through deterministic tools to summaries and figures. All results require researcher review." decoding="async">
+        </picture>
+      </figure>
+    </div>
+    <div class="home-section">
+      <h2>Research modules</h2>
+      <div class="home-modules">
+        <button class="module-card" data-open="assistant"><span class="module-icon">✦</span><strong>Research assistant</strong><small>Ask scientific questions using your selected local AI model.</small><span class="module-link">Open assistant →</span></button>
+        <button class="module-card" data-open="literature"><span class="module-icon">▤</span><strong>Literature search</strong><small>Retrieve relevant PubMed publications and save abstracts.</small><span class="module-link">Search literature →</span></button>
+        <button class="module-card" data-open="library"><span class="module-icon">▣</span><strong>Document library</strong><small>Retrieve passages and ask questions about your own documents.</small><span class="module-link">Open library →</span></button>
+        <button class="module-card" data-open="coding"><span class="module-icon">⌘</span><strong>Code Studio</strong><small>Generate downloadable scripts with Python syntax checks; not automatic execution.</small><span class="module-link">Generate code →</span></button>
+        <button class="module-card" data-open="analysis"><span class="module-icon">≋</span><strong>Sequence analysis</strong><small>Calculate DNA composition and summarize VCF alleles directly.</small><span class="module-link">Analyze sequence →</span></button>
+        <button class="module-card" data-open="visual"><span class="module-icon">▥</span><strong>Scientific charts</strong><small>Plot numeric CSV data as bar, line or scatter charts.</small><span class="module-link">Create a chart →</span></button>
+        <button class="module-card" data-open="models"><span class="module-icon">◫</span><strong>Model manager</strong><small>Switch installed models and compare local responses when ready.</small><span class="module-link">Manage AI models →</span></button>
+      </div>
+    </div>
+    <div class="home-section home-model-area">
+      <div><h2>Installed local models</h2><p>The workstation detects locally available models automatically.</p></div>
+      <div id="homeModelList" class="home-model-list"><p>Checking installed models…</p></div>
+      <div class="home-privacy"><strong>Privacy &amp; research integrity</strong><p>Inference, uploaded documents and sequence analysis stay on this computer. Only explicit public PubMed queries require internet access. Generated scripts are drafts, not verified analyses or clinical recommendations.</p></div>
+    </div>
+  </section>
+  <section id="assistant" class="panel" hidden>
+    <div class="section-head"><div><h2>Ask your local model</h2><p>Ask a scientific question or interpret results. Explicit script requests open Code Studio.</p></div><span class="pill">Local AI</span></div>
+    <label for="ask" class="field-label">Research question</label>
+    <textarea id="ask" placeholder="e.g. Calculate the GC content of ATGCGCGTAA." rows="4"></textarea>
+    <div class="toolbar"><button class="primary" id="askBtn">✦ Run locally</button><button class="quiet" id="exampleBtn">Try GC content example</button></div>
+    <div id="askOut" class="response" aria-live="polite" hidden></div>
+  </section>
+  <section id="literature" class="panel" hidden><h2>Search PubMed</h2><p>Only enter public, non-identifying search terms. Internet is required for this operation.</p><input id="query" placeholder="e.g. single cell RNA sequencing AND cancer"><label class="check"><input type="checkbox" id="public"> This query contains no patient or confidential data.</label><div class="toolbar"><button class="primary" id="searchBtn">Search PubMed</button><button id="saveArticles" disabled>Save abstracts locally</button></div><div id="articles"></div></section>
+  <section id="library" class="panel" hidden><h2>Local evidence library</h2><p>Upload searchable PDFs or text. Questions retrieve passages with page and chunk references.</p><div class="toolbar"><input type="file" id="doc" accept=".pdf,.txt,.md,.csv"><button id="upload">Add document</button></div><div id="docs"></div><textarea id="ragQuery" rows="4" placeholder="Ask a question about your sources"></textarea><div class="toolbar"><button id="retrieve">Find evidence</button><button class="primary" id="rag">Answer from evidence</button></div><div id="ragOut" class="response" aria-live="polite" hidden></div></section>
+  <section id="coding" class="panel" hidden><h2>Bioinformatics code studio</h2><p>Generate scripts for review. The workstation never executes generated code.</p><textarea id="codePrompt" rows="5" placeholder="Describe the inputs, desired analysis and language…"></textarea><div class="toolbar"><label for="codeLanguage">Language</label><select id="codeLanguage"><option value="python">Python</option><option value="r">R</option><option value="bash">Bash</option></select><button class="primary" id="codeBtn">Generate script</button><button id="downloadCode" disabled>Download script</button><button id="referenceCode">VCF PASS reference script</button></div><div id="codeOut" class="response" aria-live="polite" hidden></div></section>
+  <section id="analysis" class="panel" hidden><h2>Deterministic sequence analysis</h2><p>DNA FASTA composition and basic VCF allele summaries. Research QC only.</p><div class="toolbar"><select id="kind"><option value="fasta">DNA FASTA</option><option value="vcf">VCF</option></select><input type="file" id="seqFile"></div><textarea id="seq" rows="6">>synthetic_sequence
+ACGTACGTNN</textarea><div class="toolbar"><button class="primary" id="analyzeBtn">Analyze</button><button id="downloadAnalysis" disabled>Export JSON</button></div><div id="analysisOut" class="response" aria-live="polite" hidden></div></section>
+  <section id="visual" class="panel" hidden><h2>Scientific charts</h2><p>Create figures from actual numerical data. No generated data or imagery.</p><textarea id="csv" rows="6">group,value
+Control,12
+Treatment,18</textarea><div class="fields"><label>X axis<input id="x" value="group"></label><label>Y axis<input id="y" value="value"></label><label>Chart type<select id="plotKind"><option>bar</option><option>scatter</option><option>line</option></select></label></div><div class="toolbar"><button class="primary" id="plotBtn">Generate chart</button><button id="downloadPlot" disabled>Download PNG</button></div><p id="plotError"></p><img id="plotImage" alt="Scientific figure" hidden></section>
+  <section id="models" class="panel" hidden>
+  <div class="section-head"><div><h2>Local model manager</h2><p>Switch between installed models. Only one model runs at a time.</p></div><button id="refreshModels">Refresh models</button></div>
+  <div id="modelSummary" class="metrics"></div>
+  <div class="hardware-card"><div class="section-head"><div><h3>Hardware and model recommendations</h3><p>Estimates based on system memory and available storage. Models run one at a time.</p></div></div><div id="hardwareMetrics" class="metrics"></div><p id="hardwareHint"></p><div id="recommendedModels"></div><p>To provision weights, stop the workstation, run the setup command in the project folder, then restart. Initial downloads require internet access.</p><div class="toolbar"><button id="copySetup" class="primary">Copy starter setup command</button><button id="copyExpanded">Copy expanded setup command</button></div><p id="setupFeedback" role="status"></p></div>
+  <div id="modelCards" class="model-grid"></div>
+  <h3>Compare installed models</h3><p>Run the same question sequentially and compare responses, latency and generation speed. This is not a scientific accuracy score.</p>
+  <textarea id="comparePrompt" rows="3">Calculate the GC content of ATGCGCGTAA. Return the percentage and formula.</textarea>
+  <div id="compareChoices" class="toolbar"></div><div class="toolbar"><button id="compareBtn" class="primary" disabled>Compare selected models</button><button id="compareExport" disabled>Export comparison JSON</button></div><div id="compareOut" class="response" hidden aria-live="polite"></div>
+  <h3>Additional runtime candidates</h3><div id="pendingModels" class="model-grid"></div>
+  </section><footer>Developed by Dr Babajan Banaganapalli · BioAI-Local v0.3.0<br>Research use only. Independently verify scientific claims. No clinical diagnosis or patient management.</footer>
+</main><script src="/static/app.js?v=9"></script></body></html>

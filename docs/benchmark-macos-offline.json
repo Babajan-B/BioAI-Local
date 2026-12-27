@@ -1,0 +1,10 @@
+{
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "profile": "pro",
+  "live": false,
+  "retrieval": {
+    "pass": true,
+    "seconds": 0.00033799999800976366
+  },
+  "fasta_gc_correct": true
+}

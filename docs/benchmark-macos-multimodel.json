@@ -1,0 +1,22 @@
+[
+  {
+    "answer": "50% ( (number of G + number of C) / total bases",
+    "model": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "latency_s": 37.389,
+    "tokens": 1536,
+    "tokens_per_s": 43.75,
+    "truncated": true,
+    "output_limit": 1536
+  },
+  {
+    "answer": "GC content = (Number of G + Number of C) / Total number of bases \u00d7 100\n\nATGCGCGTAA has 5 G and 2 C, total bases = 10\n\nGC content = (5 + 2) / 10 \u00d7 100 = 70%",
+    "model": "qwen3:8b",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "latency_s": 6.324,
+    "tokens": 69,
+    "tokens_per_s": 24.61,
+    "truncated": false,
+    "output_limit": 1536
+  }
+]

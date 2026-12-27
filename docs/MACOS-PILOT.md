@@ -1,0 +1,16 @@
+# Local workstation pilot — 2026-12-27
+- Runtime: macOS arm64, Python 3.12, Ollama 0.20.7.
+- Installed the app into a project-specific virtual environment.
+- Unit tests: 13/13 passed.
+- Live loopback web server: homepage and status HTTP 200.
+- Live API: example FASTA 50% GC for both sequences; first sequence contains 2 ambiguous bases. VCF 3 SNVs and 1 indel. Plot returned a valid 29,800-byte PNG.
+- Offline retrieval benchmark passed, as did the expected FASTA GC arithmetic.
+- PubMed public query: DNS failed in this execution session; no live response verified.
+- Ollama cloud disabled, listening on loopback. Runtime detected total system memory 18 GiB, available 3.5 GiB at startup, and no GPU acceleration in this execution context. These are not hardware capacity benchmarks.
+- No patient data used. No GitHub repository created or published.
+- Project-local models, data, runtime keys, and logs are ignored via .local/ and must not be committed.
+- Qwen3 4B model downloaded successfully (2.5 GB, Ollama model ID 359d7dd4bcda); SHA-256 verification completed.
+- First inference: FAILED. Ollama runner emitted a native crash during model load; free system memory reported 3.1 GiB and accelerator discovery reported CPU only. Request canceled after ~50 seconds. No generated answer or throughput measurement obtained. Exact cause not yet established. Retry in an unrestricted native macOS Terminal after freeing memory.
+- Disk free after model download: about 25 GiB. Avoid downloading larger models until disk and memory headroom improve.
+- App and Ollama were stopped cleanly after the pilot. Existing downloaded weights are preserved.
+- Restart: `bash scripts/run-local.sh`; open http://127.0.0.1:8765 and select Lite. For benchmark in another Terminal, `.venv/bin/bioai benchmark --profile lite --live --output docs/benchmark-macos-lite-live.json`.

@@ -1,0 +1,16 @@
+{
+  "answer": "import csv\nimport sys\nfrom cyvcf2 import VCF\n\ninput_path = sys.argv[1]\noutput_path = input_path.replace('.vcf', '.csv')\n\nvcf = VCF(input_path)\nwith open(output_path, 'w', newline='') as csv_file:\n    writer = csv.writer(csv_file)\n    writer.writerow(['CHROM', 'POS', 'REF', 'ALT', 'QUAL'])\n    for variant in vcf:\n        if variant.FILTERS == ['PASS']:\n            # Handle multiallelic variants\n            for alt in variant.ALT:\n                writer.writerow([variant.CHROM, variant.POS, variant.REF, alt, variant.QUAL])",
+  "code": "import csv\nimport sys\nfrom cyvcf2 import VCF\n\ninput_path = sys.argv[1]\noutput_path = input_path.replace('.vcf', '.csv')\n\nvcf = VCF(input_path)\nwith open(output_path, 'w', newline='') as csv_file:\n    writer = csv.writer(csv_file)\n    writer.writerow(['CHROM', 'POS', 'REF', 'ALT', 'QUAL'])\n    for variant in vcf:\n        if variant.FILTERS == ['PASS']:\n            # Handle multiallelic variants\n            for alt in variant.ALT:\n                writer.writerow([variant.CHROM, variant.POS, variant.REF, alt, variant.QUAL])",
+  "language": "python",
+  "extension": ".py",
+  "notes": "Uses cyvc: cyvcf2. Requires sys.argv[1] to be the VCF file path. Output CSV is named by replacing .vcf with .csv. Handles multiallelic variants by iterating over ALT alleles. Uses variant.FILTERS == ['PASS'] for strict PASS filtering.",
+  "syntax": "Python syntax passed",
+  "model": "qwen3:4b",
+  "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "latency_s": 8.645,
+  "tokens": 230,
+  "tokens_per_s": 42.43,
+  "truncated": false,
+  "output_limit": 2048,
+  "attempts": 1
+}

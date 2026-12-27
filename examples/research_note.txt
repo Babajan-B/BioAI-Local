@@ -1,0 +1,2 @@
+SYNTHETIC DEMONSTRATION ONLY. Not a clinical source.
+The fictional experiment measured expression in three groups: Control, Treatment_A and Treatment_B. Their illustrative mean values were 2.1, 3.2 and 4.4 arbitrary units, respectively. No inference about statistical significance is possible without replicate data.

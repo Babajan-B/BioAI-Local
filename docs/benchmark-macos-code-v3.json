@@ -1,0 +1,16 @@
+{
+  "answer": "import csv\nfrom cyvcf2 import VCF\n\nvcf_file = 'input.vcf'\noutput_file = 'output.csv'\n\nwith open(vcf_file, 'r') as vcf_in, open(output_file, 'w', newline='') as csv_out:\n    writer = csv.writer(csv_out)\n    writer.writerow(['Chromosome', 'Position', 'Ref', 'Alt', 'QUAL'])\n    vcf = VCF(vcf_in)\n    for variant in vcf:\n        if variant.FILTERS == ['PASS']:\n            for alt in variant.alleles[1:]:\n                writer.writerow([variant.CHROM, variant.POS, variant.REF, alt, variant.QUAL])",
+  "code": "import csv\nfrom cyvcf2 import VCF\n\nvcf_file = 'input.vcf'\noutput_file = 'output.csv'\n\nwith open(vcf_file, 'r') as vcf_in, open(output_file, 'w', newline='') as csv_out:\n    writer = csv.writer(csv_out)\n    writer.writerow(['Chromosome', 'Position', 'Ref', 'Alt', 'QUAL'])\n    vcf = VCF(vcf_in)\n    for variant in vcf:\n        if variant.FILTERS == ['PASS']:\n            for alt in variant.alleles[1:]:\n                writer.writerow([variant.CHROM, variant.POS, variant.REF, alt, variant.QUAL])",
+  "language": "python",
+  "extension": ".py",
+  "notes": "Uses cyvc: cyvcf2 for VCF parsing. Handles multiallelic variants by iterating over alternate alleles. Writes one row per alternate allele with record-level QUAL. Requires input.vcf and output.csv. Valid syntax for cyvcf2 PASS filtering.",
+  "syntax": "Python syntax passed",
+  "model": "qwen3:4b",
+  "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "latency_s": 22.897,
+  "tokens": 705,
+  "tokens_per_s": 41.66,
+  "truncated": false,
+  "output_limit": 2048,
+  "attempts": 2
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "bioai-local"
+version = "0.3.0"
+description = "Local-first bioinformatics research workstation"
+authors = [{name = "Dr Babajan Banaganapalli"}]
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pypdf>=5,<7", "python-multipart>=0.0.18,<1", "matplotlib>=3.8,<4"]
+[project.optional-dependencies]
+test = ["httpx>=0.27,<1"]
+[project.scripts]
+bioai = "bioai.cli:main"
+[tool.setuptools.package-data]
+bioai = ["static/*"]
+[tool.setuptools.packages.find]
+include = ["bioai*"]
