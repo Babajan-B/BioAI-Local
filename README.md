@@ -1,5 +1,7 @@
 # BioAI-Local
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-087e82.svg)](LICENSE)
+
 **A local-first AI research workstation for bioinformatics and biomedical research.**
 
 **Developed by Dr Babajan Banaganapalli**  
@@ -145,6 +147,6 @@ MacBook Pro pilot: Qwen3 4B, Qwen3 8B and Spark X2.6 4B weights were detected lo
 
 ## Project credit and license
 
-**Developed by Dr Babajan Banaganapalli**. BioAI-Local is a research prototype for the bioinformatics community. The project code is MIT licensed; third-party dependencies and model weights are governed by their respective upstream licenses. The repository must not contain patient data, credentials, local model weights or runtime databases.
+**Developed by Dr Babajan Banaganapalli**. BioAI-Local is a research prototype for the bioinformatics community. The project code is licensed under the [MIT License](LICENSE), which permits use, modification and redistribution subject to its copyright and license-notice requirements; third-party dependencies and model weights are governed by their respective upstream licenses. The repository must not contain patient data, credentials, local model weights or runtime databases.
 
 For research collaboration, propose transparent benchmarks and reproducible evaluation protocols. Please report issues and include non-sensitive examples only.
