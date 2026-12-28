@@ -4,7 +4,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bioai-local"
 version = "0.3.0"
-description = "Local-first bioinformatics research workstation"
+description = "Local-first AI bioinformatics research workstation"
+readme = "README.md"
 authors = [{name = "Dr Babajan Banaganapalli"}]
 requires-python = ">=3.11,<3.14"
 license = "MIT"
