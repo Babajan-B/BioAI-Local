@@ -4,10 +4,6 @@
 
 **A local-first AI research workstation for bioinformatics and biomedical research.**
 
-Version **0.3.0** · Research preview · MIT-licensed project code
-
-[Download release and Python packages](#releases-and-python-packages) · [Installation guide](#install-on-your-own-computer)
-
 BioAI-Local integrates local language models with scientific literature retrieval, document evidence, reproducible code drafting, deterministic sequence analysis and scientific visualization in one browser-based workstation. It is designed for researchers who want to evaluate AI on their own computers without sending research inputs to cloud LLMs.
 
 ## How it works
