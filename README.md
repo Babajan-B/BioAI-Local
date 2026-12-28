@@ -4,10 +4,9 @@
 
 **A local-first AI research workstation for bioinformatics and biomedical research.**
 
-**Developed by Dr Babajan Banaganapalli**  
-Associate Professor, King Abdulaziz University | Clinical Bioinformatics, Genetics and Biomedical AI
+Version **0.3.0** · Research preview · MIT-licensed project code
 
-Version **0.3.0** · Research prototype · MIT-licensed project code
+[Download release and Python packages](#releases-and-python-packages) · [Installation guide](#install-on-your-own-computer)
 
 BioAI-Local integrates local language models with scientific literature retrieval, document evidence, reproducible code drafting, deterministic sequence analysis and scientific visualization in one browser-based workstation. It is designed for researchers who want to evaluate AI on their own computers without sending research inputs to cloud LLMs.
 
@@ -84,11 +83,45 @@ For installation without models: `bash scripts/install.sh --no-models` or `.\scr
 
 ## Releases and Python packages
 
-- Download versioned source archives from [GitHub Releases](https://github.com/Babajan-B/BioAI-Local/releases), which are the recommended distribution for the full workstation (including installation scripts, examples and documentation).
-- Each published release triggers a GitHub Actions build of the Python wheel and source distribution. The workflow checks package metadata, installs the wheel, verifies bundled web assets and runs the offline benchmark before attaching the packages to the release.
-- The wheel is installable in an existing Python environment with `python -m pip install bioai_local-0.3.0-py3-none-any.whl`. From a dedicated project folder, run `bioai setup-models` and `bioai workstation` after installing Ollama. The wheel contains the application and web interface, not the example datasets or installer scripts; use the source archive for these.
-- For local packaging, install the build tool with `python -m pip install build` and run `python -m build` from the project directory. Package files are written to `dist/`.
-- Python packages are distributed as release assets, not through GitHub Packages (which does not provide a native PyPI registry). No public PyPI publication is configured. Model weights are downloaded separately through Ollama.
+[Release v0.3.0 — Research Preview](https://github.com/Babajan-B/BioAI-Local/releases/tag/v0.3.0) · Published 28 December 2026 · MIT License
+
+Choose the full source archive for the complete workstation, or a Python distribution for an existing Python environment.
+
+| Download | Format / size | Purpose |
+|---|---|---|
+| [Full source ZIP](https://github.com/Babajan-B/BioAI-Local/archive/refs/tags/v0.3.0.zip) | ZIP | Complete workstation, installers, examples and documentation (recommended) |
+| [Full source archive](https://github.com/Babajan-B/BioAI-Local/archive/refs/tags/v0.3.0.tar.gz) | TAR.GZ | Alternative full source download |
+| [Python wheel](https://github.com/Babajan-B/BioAI-Local/releases/download/v0.3.0/bioai_local-0.3.0-py3-none-any.whl) | WHL · 371 KB | Platform-independent Python application package with bundled web assets |
+| [Python source distribution](https://github.com/Babajan-B/BioAI-Local/releases/download/v0.3.0/bioai_local-0.3.0.tar.gz) | TAR.GZ · 380 KB | Build or install the Python package from source |
+| [SHA256SUMS](https://github.com/Babajan-B/BioAI-Local/releases/download/v0.3.0/SHA256SUMS) | Text | SHA-256 checksums for verifying Python package downloads |
+
+### Install from a Python package
+
+Create and activate a Python 3.11–3.13 virtual environment in a dedicated project folder. Download a package above, then install it (choose one):
+
+```bash
+python -m pip install bioai_local-0.3.0-py3-none-any.whl
+# Or install the Python source distribution:
+python -m pip install bioai_local-0.3.0.tar.gz
+```
+
+Install Ollama separately from its official website, then use:
+
+```bash
+bioai setup-models --dry-run
+bioai setup-models
+bioai workstation
+```
+
+Open http://127.0.0.1:8765/. Package dependencies and model weights are downloaded separately. The wheel does not include the example datasets or installer scripts; use the full source archive for those. With no local LLM, use `bioai serve` for deterministic analysis and other non-LLM tools.
+
+### Package validation and distribution
+
+The [release package build](https://github.com/Babajan-B/BioAI-Local/actions/runs/52275777592) completed successfully: both distributions were built, metadata checks passed, the wheel was installed, bundled web assets were checked and the offline benchmark passed. The workflow also generated SHA-256 checksums and attached all three package artifacts to the release.
+
+For local package development, install the build tool with `python -m pip install build` and run `python -m build` from the source directory; output goes to `dist/`. The [package release workflow](.github/workflows/package-release.yml) automates these checks for future releases.
+
+Python packages are hosted as GitHub release assets, not on public PyPI or the GitHub Packages registry. Repository access is required while the repository is private. Model weights, credentials and research data are not bundled.
 
 ## Hardware-aware model selection
 
@@ -155,6 +188,9 @@ MacBook Pro pilot: Qwen3 4B, Qwen3 8B and Spark X2.6 4B weights were detected lo
 
 ## Project credit and license
 
-**Developed by Dr Babajan Banaganapalli**. BioAI-Local is a research prototype for the bioinformatics community. The project code is licensed under the [MIT License](LICENSE), which permits use, modification and redistribution subject to its copyright and license-notice requirements; third-party dependencies and model weights are governed by their respective upstream licenses. The repository must not contain patient data, credentials, local model weights or runtime databases.
+**Developed by Dr Babajan Banaganapalli**  
+Associate Professor, King Abdulaziz University | Clinical Bioinformatics, Genetics and Biomedical AI
+
+BioAI-Local is a research prototype for the bioinformatics community. The project code is licensed under the [MIT License](LICENSE), which permits use, modification and redistribution subject to its copyright and license-notice requirements; third-party dependencies and model weights are governed by their respective upstream licenses. The repository must not contain patient data, credentials, local model weights or runtime databases.
 
 For research collaboration, propose transparent benchmarks and reproducible evaluation protocols. Please report issues and include non-sensitive examples only.
