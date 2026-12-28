@@ -82,6 +82,14 @@ Use the corresponding `.\.venv\Scripts\bioai.exe` command on Windows. Review opt
 
 For installation without models: `bash scripts/install.sh --no-models` or `.\scripts\install.ps1 -NoModels`. Launch the non-LLM tools with `.venv/bin/bioai serve` (Windows: corresponding executable). For an existing manually configured Ollama service, only use a loopback, cloud-disabled runtime.
 
+## Releases and Python packages
+
+- Download versioned source archives from [GitHub Releases](https://github.com/Babajan-B/BioAI-Local/releases), which are the recommended distribution for the full workstation (including installation scripts, examples and documentation).
+- Each published release triggers a GitHub Actions build of the Python wheel and source distribution. The workflow checks package metadata, installs the wheel, verifies bundled web assets and runs the offline benchmark before attaching the packages to the release.
+- The wheel is installable in an existing Python environment with `python -m pip install bioai_local-0.3.0-py3-none-any.whl`. From a dedicated project folder, run `bioai setup-models` and `bioai workstation` after installing Ollama. The wheel contains the application and web interface, not the example datasets or installer scripts; use the source archive for these.
+- For local packaging, install the build tool with `python -m pip install build` and run `python -m build` from the project directory. Package files are written to `dist/`.
+- Python packages are distributed as release assets, not through GitHub Packages (which does not provide a native PyPI registry). No public PyPI publication is configured. Model weights are downloaded separately through Ollama.
+
 ## Hardware-aware model selection
 
 Available total memory, operating system, architecture and free disk are detected locally. Apple Silicon uses unified memory; dedicated GPU VRAM and real accelerator performance are **not measured** by the setup planner. Recommendations are conservative estimates, not guarantees. No model is simultaneously loaded with another by the workstation's inference path. If memory detection fails, automatic downloads are not attempted.
@@ -135,7 +143,7 @@ BIOAI_OLLAMA_PORT=11435 .venv/bin/bioai benchmark --profile pro --live --output 
 
 The offline smoke benchmark tests retrieval and a simple GC calculation. The live benchmark records a model digest, response time, tokens and generation speed for a fixed prompt. These are not scientific accuracy benchmarks.
 
-MacBook Pro pilot: Qwen3 4B, Qwen3 8B and Spark X2.6 4B weights were detected locally; earlier pilots included successful and unsuccessful responses. For example, the earlier single-run GC test showed a truncated 4B response and an incorrect 8B response. These observations do not rank the models. See [validation history](docs/VALIDATION.md), [macOS pilot](docs/MACOS-PILOT.md) and [benchmark plan](docs/BENCHMARK.md). The GitHub Actions cross-platform test matrix is provided, not yet verified on GitHub. Comparative scientific accuracy, live PubMed performance and HPC deployment remain to be validated.
+MacBook Pro pilot: Qwen3 4B, Qwen3 8B and Spark X2.6 4B weights were detected locally; earlier pilots included successful and unsuccessful responses. For example, the earlier single-run GC test showed a truncated 4B response and an incorrect 8B response. These observations do not rank the models. See [validation history](docs/VALIDATION.md), [macOS pilot](docs/MACOS-PILOT.md) and [benchmark plan](docs/BENCHMARK.md). The GitHub Actions test workflow completed successfully for the preceding v0.3.0 commit on its macOS, Linux and Windows Python 3.11/3.12 matrix. Comparative scientific accuracy, live PubMed performance and HPC deployment remain to be validated.
 
 ## Research roadmap
 
