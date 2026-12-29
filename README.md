@@ -6,6 +6,10 @@
 
 BioAI-Local integrates local language models with scientific literature retrieval, document evidence, reproducible code drafting, deterministic sequence analysis and scientific visualization in one browser-based workstation. It is designed for researchers who want to evaluate AI on their own computers without sending research inputs to cloud LLMs.
 
+## Development preview: hybrid inference
+
+The v0.4.0 development preview adds experimental support for Magnitude alongside Ollama. See the [hybrid inference setup and validation guide](docs/HYBRID-INFERENCE.md). This is not part of the public v0.3.0 release.
+
 ## How it works
 
 ![Animated BioAI-Local research workflow](bioai/static/workflow-wide.webp)
@@ -121,7 +125,7 @@ Python packages are hosted as GitHub release assets, not on public PyPI or the G
 
 ## Hardware-aware model selection
 
-Available total memory, operating system, architecture and free disk are detected locally. Apple Silicon uses unified memory; dedicated GPU VRAM and real accelerator performance are **not measured** by the setup planner. Recommendations are conservative estimates, not guarantees. No model is simultaneously loaded with another by the workstation's inference path. If memory detection fails, automatic downloads are not attempted.
+Available total memory, operating system, architecture and free disk are detected locally. Apple Silicon uses unified memory; dedicated GPU VRAM and real accelerator performance are **not measured** by the setup planner. Recommendations are conservative estimates, not guarantees. Requests are serialized by the workstation; separate runtimes may retain loaded weights. Unload idle models when memory is limited. If memory detection fails, automatic downloads are not attempted.
 
 | Model | Download estimate | Suggested system memory | Automatic starter? | Intended research role |
 |---|---:|---:|---|---|

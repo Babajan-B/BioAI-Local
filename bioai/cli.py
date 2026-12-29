@@ -1,4 +1,4 @@
-import argparse,json, tempfile,time,platform
+import argparse,json, tempfile,time,platform,os
 from pathlib import Path
 from .core import PROFILES,Store,fasta_summary,chat
 def main():
@@ -7,8 +7,20 @@ def main():
     serve=sub.add_parser("serve");serve.add_argument("--port",type=int,default=8765)
     setup=sub.add_parser("setup-models",help="Install a hardware-appropriate local starter bundle");setup.add_argument("--all-compatible",action="store_true");setup.add_argument("--dry-run",action="store_true");setup.add_argument("--model",choices=PROFILES)
     workstation=sub.add_parser("workstation",help="Start isolated Ollama and the workstation");workstation.add_argument("--port",type=int,default=8765)
-    b=sub.add_parser("benchmark");b.add_argument("--profile",choices=PROFILES,default="pro");b.add_argument("--live",action="store_true");b.add_argument("--output",type=Path)
+    b=sub.add_parser("benchmark");b.add_argument("--profile",default="pro");b.add_argument("--live",action="store_true");b.add_argument("--output",type=Path)
+    models=sub.add_parser("models",help="List model/engine choices for API and benchmarks")
+    for command in (serve,workstation,b,models):
+        command.add_argument("--with-magnitude",action="store_true",help="Enable experimental local Magnitude endpoint")
     args=parser.parse_args()
+    if getattr(args,"with_magnitude",False): os.environ["BIOAI_ENABLE_MAGNITUDE"]="1"
+    if args.command=="models":
+        from . import core,magnitude
+        try: installed=core.installed_models()
+        except (OSError,ValueError): installed={}
+        catalog=core.model_catalog(installed)
+        try: catalog+=list(magnitude.discover(core.http_json).values())
+        except (OSError,ValueError): print("Magnitude unavailable",file=__import__("sys").stderr)
+        print(json.dumps(catalog,indent=2));return
     if args.command in {"setup-models","workstation"}:
         from . import setup_models
         try:

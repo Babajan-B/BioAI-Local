@@ -107,7 +107,7 @@ class MVP(unittest.TestCase):
                    "gemma4:12b":{"size":8000000000,"remote_host":"remote"}, "arbitrary:latest":{"size":123}}
         with patch("bioai.core.installed_models",return_value=installed):
             r=self.client.get("/api/status").json()
-        self.assertEqual(r["version"],"0.3.0")
+        self.assertEqual(r["version"],"0.4.0.dev0")
         self.assertEqual(r["models"],["qwen3:4b","qwen3:8b"])
         self.assertEqual({m["id"] for m in r["catalog"] if m["installed"]},{"lite","pro"})
         self.assertEqual(len(r["pending_models"]),3)

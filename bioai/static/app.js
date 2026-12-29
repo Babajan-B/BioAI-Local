@@ -46,7 +46,9 @@ function markdown(text){
  const p=el("p");inline(p,line);root.append(p);i++;
  }return root
 }
-function metrics(v){const grid=el("div",undefined,"metrics");for(const [label,value] of [["Model",v.model],["Response time",v.latency_s==null?null:v.latency_s+" s"],["Output tokens",v.tokens],["Generation speed",v.tokens_per_s==null?null:v.tokens_per_s+" tok/s"]]){const card=el("div",undefined,"metric");card.append(el("small",label),el("strong",value??"—"));grid.append(card)}return grid}
+const engineName=e=>e==="magnitude"?"Magnitude":"Ollama";
+const modelLabel=m=>m.label+" · "+engineName(m.engine);
+function metrics(v){const grid=el("div",undefined,"metrics");for(const [label,value] of [["Engine",v.engine?engineName(v.engine):null],["Model",v.model],["Response time",v.latency_s==null?null:v.latency_s+" s"],["Output tokens",v.tokens],["Generation speed (engine)",v.tokens_per_s==null?null:v.tokens_per_s+" tok/s"],["End-to-end tokens/s",v.wall_tokens_per_s==null?null:v.wall_tokens_per_s+" tok/s"]]){const card=el("div",undefined,"metric");card.append(el("small",label),el("strong",value??"—"));grid.append(card)}return grid}
 function computed(c){const box=el("div",undefined,"computed");box.append(el("h3","Independent sequence calculation"),el("div",c.gc_percent+"% GC","gc-value"),el("p",((c.counts.G+c.counts.C)+" GC bases / "+c.length+" total bases × 100")));const grid=el("div",undefined,"base-grid");for(const b of ["A","C","G","T"]){const item=el("div",undefined,"base"),p=el("progress");p.max=c.length;p.value=c.counts[b];p.setAttribute("aria-label",b+" base count");item.append(el("strong",String(c.counts[b])),el("span",b),p);grid.append(item)}box.append(grid,el("p","Calculated directly from the input sequence, not inferred by the AI."));return box}
 function sources(hits){const d=el("div");d.append(el("h3","Retrieved evidence"));if(!hits.length)d.append(el("p","No matching evidence in the local library."));for(const [i,h] of hits.entries()){const detail=el("details"),s=el("summary","[S"+(i+1)+"] "+h.source+" · p."+h.page+" · chunk "+h.chunk);detail.append(s,el("p",h.text));d.append(detail)}return d}
 function renderAnswer(id,v){
@@ -65,27 +67,29 @@ function renderModels(r){
  const select=$("profile"), previous=select.value||savedModel(), checked=new Set([...$("compareChoices").querySelectorAll("input:checked")].map(x=>x.value));
  const installed=r.catalog.filter(m=>m.installed);
  select.replaceChildren();
- for(const m of installed){const o=el("option",m.label);o.value=m.id;select.append(o)}
+ for(const m of installed){const o=el("option",modelLabel(m));o.value=m.id;select.append(o)}
  if(!installed.length){const o=el("option","No approved local model installed");o.value="";select.append(o)}
  select.disabled=!installed.length;
  select.value=installed.some(m=>m.id===previous)?previous:(installed.find(m=>m.id==="lite")?.id||installed[0]?.id||"");
  for(const id of ["askBtn","codeBtn","rag"]){$(id).disabled=!installed.length}
- $("homeRuntime").textContent=r.ollama==="reachable"?"Connected":"Unavailable";
+ $("homeRuntime").textContent=Object.entries(r.engines).filter(([,v])=>v==="reachable").map(([k])=>engineName(k)).join(" + ")||"Unavailable";
  $("homeInstalled").textContent=String(installed.length);
- $("homeWeights").textContent=(installed.reduce((a,m)=>a+(m.actual_bytes||0),0)/1e9).toFixed(1)+" GB";
- $("homeActive").textContent=installed.find(m=>m.id===select.value)?.label||"None selected";
+ $("homeWeights").textContent=(installed.reduce((a,m)=>a+(m.actual_bytes||0),0)/1e9).toFixed(1)+" GB (Ollama)";
+ $("homeActive").textContent=select.selectedOptions[0]?.textContent||"None selected";
  const homeModels=$("homeModelList");homeModels.replaceChildren();
  for(const m of installed){
   const chip=el("button",undefined,"home-model-chip");
-  chip.append(el("span","●","dot"),el("strong",m.label),el("small",(m.actual_bytes/1e9).toFixed(1)+" GB"));
+  chip.append(el("span","●","dot"),el("strong",modelLabel(m)),el("small",m.actual_bytes?(m.actual_bytes/1e9).toFixed(1)+" GB":"Local catalog"));
   chip.onclick=()=>{select.value=m.id;select.dispatchEvent(new Event("change"));document.querySelector('nav button[data-tab="assistant"]').click()};
   homeModels.append(chip)
  }
  if(!installed.length)homeModels.append(el("p","No supported local models detected."));
 
- $("status").textContent=r.ollama==="reachable"?"● Ollama connected · "+installed.length+" supported local model(s)":"Ollama unavailable · Non-LLM tools remain available";
+ $("status").textContent=installed.length?"● "+installed.length+" local model / engine choices":"No local models available · Non-LLM tools remain available";
+ $("engineStatus").replaceChildren(...Object.entries(r.engines).map(([key,value])=>el("div",engineName(key)+": "+value,value==="reachable"?"pill":"model-muted")));
+ $("magnitudeHint").textContent=r.engines.magnitude==="disabled"?"Optional Magnitude backend is disabled. Start with --with-magnitude after installing Magnitude.":"Magnitude models are managed in the separate Magnitude app. Unload large Magnitude models before running Ollama if memory is limited. No cloud fallback.";
  const summary=$("modelSummary");summary.replaceChildren();
- for(const [label,value] of [["Installed",installed.length],["Ollama candidates",r.catalog.length],["Runtime pending",r.pending_models.length],["Local weights", (installed.reduce((a,m)=>a+(m.actual_bytes||0),0)/1e9).toFixed(1)+" GB"]]){const card=el("div",undefined,"metric");card.append(el("small",label),el("strong",String(value)));summary.append(card)}
+ for(const [label,value] of [["Installed choices",installed.length],["Ollama candidates",r.catalog.filter(m=>m.engine==="ollama").length],["Runtime pending",r.pending_models.length],["Ollama weights", (installed.reduce((a,m)=>a+(m.actual_bytes||0),0)/1e9).toFixed(1)+" GB"]]){const card=el("div",undefined,"metric");card.append(el("small",label),el("strong",String(value)));summary.append(card)}
  const setup=r.model_setup;const hw=setup?.hardware;
  const hardwareGrid=$("hardwareMetrics");hardwareGrid.replaceChildren();
  if(hw){
@@ -103,7 +107,7 @@ function renderModels(r){
  const cards=$("modelCards");cards.replaceChildren();
  for(const m of [...installed,...r.catalog.filter(x=>!x.installed)]){
   const card=el("div",undefined,"model-card"),top=el("div",undefined,"model-top"),badge=el("span",m.installed?"Installed":"Not installed",m.installed?"pill":"model-muted");
-  top.append(el("h3",m.label),badge);card.append(top,el("p",m.role),el("code",m.model),el("p",(m.actual_bytes?(m.actual_bytes/1e9).toFixed(1)+" GB local weights":m.weights_gb?"~"+m.weights_gb+" GB download estimate":"Download size varies")+" · "+m.context+" token context"));
+  top.append(el("h3",modelLabel(m)),badge);card.append(top,el("p",m.role),el("code",m.model),el("p",(m.actual_bytes?(m.actual_bytes/1e9).toFixed(1)+" GB local weights":m.weights_gb?"~"+m.weights_gb+" GB download estimate":"Download size varies")+(m.context?" · "+m.context+" token context":" · context managed by Magnitude")));
   const recommendation=setup?.models.find(x=>x.id===m.id);
   if(recommendation)card.append(el("span",recommendation.reason,recommendation.selected?"pill":"model-muted"),el("small","Suggested memory: "+m.ram_gb+" GiB or more"));
   const button=el("button",m.installed?"Use model":"Copy setup command");
@@ -113,12 +117,12 @@ function renderModels(r){
   cards.append(card);
  }
  const choices=$("compareChoices");choices.replaceChildren();
- for(const m of installed){const label=el("label",undefined,"compare-choice"),input=el("input");input.type="checkbox";input.value=m.id;input.checked=checked.size?checked.has(m.id):["lite","pro"].includes(m.id);input.onchange=updateCompareButton;label.append(input,document.createTextNode(m.label));choices.append(label)}
+ for(const m of installed){const label=el("label",undefined,"compare-choice"),input=el("input");input.type="checkbox";input.value=m.id;input.checked=checked.size?checked.has(m.id):["lite","pro"].includes(m.id);input.onchange=updateCompareButton;label.append(input,document.createTextNode(modelLabel(m)));choices.append(label)}
  updateCompareButton();
  const pending=$("pendingModels");pending.replaceChildren();
  for(const m of r.pending_models){const card=el("div",undefined,"model-card"),link=el("a","Upstream documentation");link.href=m.source;link.target="_blank";link.rel="noopener noreferrer";card.append(el("h3",m.label),el("span","Integration pending","model-muted"),el("p",m.role),link);pending.append(card)}
 }
-async function refresh(){try{const r=await api("status",undefined,"GET");if(r.version!=="0.3.0")throw Error("Restart BioAI-Local: an older backend is running.");renderModels(r)}catch(e){$("status").textContent=e.message;$("homeRuntime").textContent="Unavailable";$("homeModelList").replaceChildren(el("p","Unable to check local models. Open Model Manager to retry."));$("profile").disabled=true;for(const id of ["askBtn","codeBtn","rag","compareBtn"])$(id).disabled=true}}
+async function refresh(){try{const r=await api("status",undefined,"GET");if(r.version!=="0.4.0.dev0")throw Error("Restart BioAI-Local: an older backend is running.");renderModels(r)}catch(e){$("status").textContent=e.message;$("homeRuntime").textContent="Unavailable";$("homeModelList").replaceChildren(el("p","Unable to check local models. Open Model Manager to retry."));$("profile").disabled=true;for(const id of ["askBtn","codeBtn","rag","compareBtn"])$(id).disabled=true}}
 $("refreshModels").onclick=refresh;
 $("profile").onchange=()=>{try{localStorage.setItem("bioai-active-model",profile())}catch{}$("homeActive").textContent=$("profile").selectedOptions[0].textContent;$("status").textContent="● Active local model · "+$("profile").selectedOptions[0].textContent};
 $("compareBtn").onclick=async()=>{
@@ -133,7 +137,7 @@ $("compareBtn").onclick=async()=>{
   try{const v=await api("chat",{profile:id,prompt:question});comparisonData.results.push(v);waiting.remove();card.append(metrics(v));if(v.truncated)card.append(el("p","Output truncated.","notice"));if(v.computed_check){card.append(computed(v.computed_check));if(v.computed_agreement==="mismatch")card.append(el("div","AI percentage disagrees with the independent calculation.","error"));}card.append(markdown(v.answer))}
   catch(e){comparisonData.results.push({profile:id,error:e.message});waiting.textContent=e.message;waiting.className="error"}
  }
- const rows=comparisonData.results.map(v=>[v.model||v.profile,v.latency_s,v.tokens,v.tokens_per_s,v.error?"Failed":v.truncated?"Truncated":"Completed"]);out.prepend(table(["Model","Seconds","Tokens","Tokens/s","Status"],rows));
+ const rows=comparisonData.results.map(v=>[v.engine?engineName(v.engine):"—",v.model||v.profile,v.latency_s,v.tokens,v.wall_tokens_per_s,v.error?"Failed":v.truncated?"Truncated":"Completed",v.computed_agreement||"—"]);out.prepend(table(["Engine","Model","Seconds","Tokens","End-to-end tok/s","Status","GC check"],rows));
  $("compareExport").disabled=false;
  }finally{updateCompareButton()}
 };

@@ -5,12 +5,13 @@ from fastapi.responses import FileResponse, Response, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Literal
-from . import core, setup_models
+from . import core, setup_models, magnitude, __version__
+import re
 
-Profile=Literal[tuple(core.PROFILES)]
+PROFILE_PATTERN=r"^(?:"+"|".join(re.escape(k) for k in core.PROFILES)+"|"+magnitude.PROFILE_PATTERN+r")$"
 class Prompt(BaseModel):
     prompt: str=Field(min_length=1,max_length=12000)
-    profile: Profile="pro"
+    profile: str=Field(default="pro",pattern=PROFILE_PATTERN)
 class CodePrompt(Prompt):
     language: Literal["python","r","bash"]="python"
 class Search(BaseModel):
@@ -27,7 +28,7 @@ class Plot(BaseModel):
     kind:Literal["bar","scatter","line"]="bar"
 
 def make_app(path=None):
-    app=FastAPI(title="BioAI-Local",version="0.3.0",docs_url=None,redoc_url=None)
+    app=FastAPI(title="BioAI-Local",version=__version__,docs_url=None,redoc_url=None)
     store=core.Store(path or Path(os.getenv("BIOAI_DATA_DIR",str(Path.home()/".bioai-local")))/"library.sqlite")
     app.state.store=store
     static=Path(__file__).parent/"static"
@@ -51,7 +52,7 @@ def make_app(path=None):
         return JSONResponse({"detail":str(exc)},status_code=400)
     @app.exception_handler(OSError)
     async def network_error(req,exc):
-        return JSONResponse({"detail":"Local model or public literature service unavailable. Check Ollama, model installation, and connectivity."},status_code=503)
+        return JSONResponse({"detail":"Local model or public literature service unavailable. Check the selected local runtime, model installation, and connectivity."},status_code=503)
     @app.get("/")
     def home():return FileResponse(static/"index.html")
     @app.get("/api/status")
@@ -62,8 +63,15 @@ def make_app(path=None):
         except (OSError,ValueError):
             installed={}; reachable=False
         models=sorted(m for m,v in installed.items() if m in core.MODELS and core.is_local_weight(v))
-        return {"version":"0.3.0","profiles":core.PROFILES,"models":models,
-                "catalog":core.model_catalog(installed),"model_setup":setup_models.model_plan(setup_models.hardware(),installed),"pending_models":core.PENDING_MODELS,
+        mag_status="disabled"; mag_models={}
+        if magnitude.enabled():
+            try:
+                mag_models=magnitude.discover(core.http_json); mag_status="reachable"
+            except (OSError,ValueError):
+                mag_status="unreachable"
+        return {"version":__version__,"profiles":core.PROFILES,"models":models,
+                "engines":{"ollama":"reachable" if reachable else "unreachable","magnitude":mag_status},
+                "catalog":core.model_catalog(installed)+list(mag_models.values()),"model_setup":setup_models.model_plan(setup_models.hardware(),installed),"pending_models":core.PENDING_MODELS,
                 "ollama":"reachable" if reachable else "unreachable"}
     @app.post("/api/chat")
     def chat(p:Prompt):

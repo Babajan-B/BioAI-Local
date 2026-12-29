@@ -5,6 +5,7 @@ from contextlib import closing
 from pathlib import Path
 from urllib import request, parse
 from xml.etree import ElementTree as ET
+from . import magnitude
 
 # Eligible tags are explicit: no cloud aliases or arbitrary remote models; provisioning uses an explicit allowlist.
 PROFILES = {
@@ -34,7 +35,7 @@ def profile_settings(profile):
 
 def model_catalog(installed):
     return [
-        {"id":key, **p, "installed":is_local_weight(installed.get(p["model"])),
+        {"id":key, **p, "engine":"ollama", "installed":is_local_weight(installed.get(p["model"])),
          "actual_bytes":installed[p["model"]]["size"] if is_local_weight(installed.get(p["model"])) else None,
          "digest":installed[p["model"]].get("digest") if is_local_weight(installed.get(p["model"])) else None,
          "validation":"pilot baseline" if key=="lite" else "not benchmarked in this release"}
@@ -77,19 +78,34 @@ def clean_answer(content):
     content=re.split(r"<think>",content,flags=re.I)[0]
     return content.strip()
 
-def inference(payload, timeout=120):
+def resolve_profile(profile):
+    if profile in PROFILES:
+        p=profile_settings(profile)
+        return p, require_model(p["model"]), "ollama"
+    if not re.fullmatch(magnitude.PROFILE_PATTERN,profile) or not magnitude.enabled():
+        raise ValueError("Unknown or disabled local model profile.")
+    p=magnitude.discover(http_json).get(profile)
+    if not p:
+        raise ValueError("Magnitude model is not in the current local catalog.")
+    return {**p,"context":p.get("context") or 4096,"thinking":False}, p, "magnitude"
+
+def inference(payload, timeout=120, engine="ollama"):
     # One inference at a time to avoid loading competing models on a small workstation.
     with _inference_lock:
-        return http_json(LOCAL+"/api/chat",payload,timeout=timeout)
+        if engine=="magnitude":
+            if not magnitude.enabled() or not magnitude.local_id(payload["model"]):
+                raise ValueError("Magnitude requires an enabled local model.")
+            return magnitude.complete(http_json,payload,timeout)
+        if engine!="ollama": raise ValueError("Unknown inference engine.")
+        return http_json(LOCAL+"/api/chat",{k:v for k,v in payload.items() if not k.startswith("magnitude_")},timeout=timeout)
 
 _inference_lock = threading.Lock()
 
 def chat(profile, prompt, system="You are a biomedical research assistant. Flag uncertainty, avoid invented evidence, and do not provide clinical decisions."):
-    p=profile_settings(profile)
-    info=require_model(p["model"])
+    p,info,engine=resolve_profile(profile)
     start=time.perf_counter()
-    limit=1536
-    data=inference({"model":p["model"],"stream":False,**({"think":False} if p["thinking"] else {}),"keep_alive":"0","messages":[{"role":"system","content":system+" Present a concise final answer in Markdown. Use headings or bullets only where useful. For calculations show the formula and result, not a thinking transcript."},{"role":"user","content":prompt+("\n/no_think" if p["model"].startswith("qwen3:") else "")}],"options":{"num_ctx":p["context"],"num_predict":limit,"temperature":0.2,"seed":42}})
+    limit=min(1536,p.get("max_completion") or 1536)
+    data=inference({"model":p["model"],"stream":False,**({"think":False} if p["thinking"] else {}),"keep_alive":"0","magnitude_structured_output":p.get("structured_output",False),"messages":[{"role":"system","content":system+" Present a concise final answer in Markdown. Use headings or bullets only where useful. For calculations show the formula and result, not a thinking transcript."},{"role":"user","content":prompt+("\n/no_think" if p["model"].startswith("qwen3:") else "")}],"options":{"num_ctx":p["context"],"num_predict":limit,"temperature":0.2,"seed":42}},engine=engine)
     raw_content=data.get("message",{}).get("content","")
     answer=clean_answer(raw_content)
     count=data.get("eval_count",0); ns=data.get("eval_duration",0)
@@ -99,7 +115,9 @@ def chat(profile, prompt, system="You are a biomedical research assistant. Flag 
         answer="The model reached its output limit before a final answer could be confirmed. Try a narrower question, or use Code Studio for scripts."
     if not answer:
         raise ValueError("No final answer was generated. Try a shorter question or a different model.")
-    return {"answer":answer,"model":p["model"],"digest":info.get("digest"),"latency_s":round(time.perf_counter()-start,3),"tokens":count,"tokens_per_s":round(count*1e9/ns,2) if ns else None,"truncated":truncated,"output_limit":limit}
+    elapsed=time.perf_counter()-start
+    known=data.get("token_count_available",True)
+    return {"answer":answer,"engine":engine,"profile":profile,"model":p["model"],"digest":info.get("digest"),"latency_s":round(elapsed,3),"tokens":count if known else None,"tokens_per_s":round(count*1e9/ns,2) if ns else None,"wall_tokens_per_s":round(count/elapsed,2) if known and elapsed else None,"truncated":truncated,"output_limit":limit,"sampling":"Ollama temperature=0.2, seed=42" if engine=="ollama" else "Magnitude runtime defaults"}
 
 CODE_SCHEMA = {"type":"object","properties":{"code":{"type":"string"},"notes":{"type":"string"}},"required":["code","notes"],"additionalProperties":False}
 CODE_LANGUAGES = {"python":".py","r":".R","bash":".sh"}
@@ -107,9 +125,10 @@ CODE_LANGUAGES = {"python":".py","r":".R","bash":".sh"}
 def draft_code(profile, prompt, language="python"):
     """Generate a structured, reviewable script; never execute it."""
     if language not in CODE_LANGUAGES: raise ValueError("Unsupported code language.")
-    p=profile_settings(profile); info=require_model(p["model"])
+    p,info,engine=resolve_profile(profile)
     # Spark exposes a thinking template; explicitly suppress it and reserve output room.
     limit=4096 if profile=="spark" else 2048
+    limit=min(limit,p.get("max_completion") or limit)
     guidance=("Output a single complete "+language+" script in the code field, without Markdown fences, and short usage/dependency notes in notes. "
               "Code first. No deliberation. Include the necessary imports and clear input/output handling. "
               "Do not invent execution results. Do not run, install or access files.")
@@ -120,14 +139,16 @@ def draft_code(profile, prompt, language="python"):
     if language=="python" and re.search(r"\bfasta\b",prompt,re.I) and re.search(r"\bgc[ -]content\b",prompt,re.I):
         guidance+=(" For DNA FASTA, uppercase the sequence, calculate GC percentage as 100*(G+C)/total length (zero for empty sequence) and name the column gc_percent. Count every character outside A,C,G,T as ambiguous/noncanonical and document this convention. Use exactly ambiguous_count = sum(base not in \"ACGT\" for base in sequence); no separate noncanonical_count column, do not count only N. For argparse paths explicitly use type=Path with from pathlib import Path, or use os.path.exists for strings. Open the output using mode x, not w, to prevent overwrite. Include no fabricated results. Use distinct input/output paths. Explicitly import csv and argparse. Read each SeqRecord as record, use record.id for the identifier and sequence = str(record.seq).upper() for bases; Bio.Seq objects do not have an id attribute.")
     started=time.perf_counter()
-    payload={"model":p["model"],"stream":False,**({"think":False} if p["thinking"] else {}),"keep_alive":"0","format":CODE_SCHEMA,
+    payload={"model":p["model"],"stream":False,**({"think":False} if p["thinking"] else {}),"keep_alive":"0","format":CODE_SCHEMA,"magnitude_structured_output":p.get("structured_output",False),"magnitude_code_reasoning_none":p.get("code_reasoning_none",False),
              "messages":[{"role":"system","content":guidance+" Return this JSON schema: "+json.dumps(CODE_SCHEMA)},
                          {"role":"user","content":prompt+("\n/no_think" if p["model"].startswith("qwen3:") else "")}],
              "options":{"num_ctx":max(p["context"],8192) if profile=="spark" else p["context"],"num_predict":limit,"temperature":0,"seed":42}}
     total_count=total_ns=0
+    known=True
     previous_error=""
     for attempt in (1,2):
-        data=inference(payload,timeout=240 if profile=="spark" else 120)
+        data=inference(payload,timeout=240 if profile=="spark" else 120,engine=engine)
+        known=known and data.get("token_count_available",True)
         count=data.get("eval_count",0); ns=data.get("eval_duration",0)
         total_count+=count; total_ns+=ns
         raw=clean_answer(data.get("message",{}).get("content",""))
@@ -161,18 +182,19 @@ def draft_code(profile, prompt, language="python"):
                 if any(isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=="open" and any(isinstance(v,ast.Constant) and isinstance(v.value,str) and v.value in {"w","wb","w+","wb+","w+b"} for v in [*n.args[1:2],*(k.value for k in n.keywords if k.arg=="mode")]) for n in ast.walk(tree)):
                     warnings.append("The script opens files in write mode and may overwrite existing data. Review output paths and prefer exclusive creation.")
                 syntax="Python syntax passed"
-            return {"answer":code,"code":code,"language":language,"extension":CODE_LANGUAGES[language],"notes":obj["notes"],
-                    "syntax":syntax,"model":p["model"],"digest":info.get("digest"),"latency_s":round(time.perf_counter()-started,3),
-                    "tokens":total_count,"tokens_per_s":round(total_count*1e9/total_ns,2) if total_ns else None,
+            elapsed=time.perf_counter()-started
+            return {"engine":engine,"profile":profile,"answer":code,"code":code,"language":language,"extension":CODE_LANGUAGES[language],"notes":obj["notes"],
+                    "syntax":syntax,"model":p["model"],"digest":info.get("digest"),"latency_s":round(elapsed,3),
+                    "tokens":total_count if known else None,"tokens_per_s":round(total_count*1e9/total_ns,2) if total_ns else None,"wall_tokens_per_s":round(total_count/elapsed,2) if known and elapsed else None,
                     "truncated":False,"output_limit":limit,"attempts":attempt,"review_warnings":warnings}
         except (ValueError,TypeError) as exc:
             previous_error=str(exc)
             if attempt==1:
                 # One bounded retry with a larger allowance when output was truncated.
                 if data.get("done_reason")=="length" or count>=limit:
-                    limit=min(4096,limit*2)
+                    limit=min(4096,limit*2,p.get("max_completion") or 4096)
                     payload["options"]["num_predict"]=limit
-                    payload["options"]["num_ctx"]=max(payload["options"]["num_ctx"],8192)
+                    if engine=="ollama": payload["options"]["num_ctx"]=max(payload["options"]["num_ctx"],8192)
                 payload["messages"][-1]["content"]=prompt+"\nPrevious generation failed validation: "+previous_error[:180]+". Return only valid JSON with complete executable code, using ordinary newline escapes for line breaks. Keep it short."+("\n/no_think" if p["model"].startswith("qwen3:") else "")
     raise ValueError("No complete validated script after two attempts. "+previous_error+" Try a more specific request or a reference script.")
 
